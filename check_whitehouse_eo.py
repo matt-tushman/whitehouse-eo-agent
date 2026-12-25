@@ -579,6 +579,9 @@ def check_once() -> None:
         print("No new executive orders.")
         return
 
+    # URLs that never need another email: already seen, or emailed during this run
+    handled_urls = set(recent_seen_urls)
+
     # Process older newly found items first, then newer ones
     for order in reversed(new_orders):
         detail_html = fetch_html(order["url"])
@@ -623,15 +626,17 @@ Run time: {datetime.now(UTC).isoformat()}
             body=email_body,
         )
 
-        print(f"Emailed: {order['title']}")
+        # Save right after each email, so a failure on a later order
+        # cannot cause this one to be emailed again on the next run.
+        handled_urls.add(order["url"])
+        state["recent_seen_urls"] = update_recent_seen_urls(
+            existing_urls=recent_seen_urls,
+            new_urls=[url for url in current_urls if url in handled_urls],
+            max_urls=MAX_RECENT_URLS,
+        )
+        save_state(state)
 
-    # Update rolling recent-URLs state from the current index page plus any newly processed URLs
-    state["recent_seen_urls"] = update_recent_seen_urls(
-        existing_urls=recent_seen_urls,
-        new_urls=current_urls,
-        max_urls=MAX_RECENT_URLS,
-    )
-    save_state(state)
+        print(f"Emailed: {order['title']}")
 
 
 if __name__ == "__main__":

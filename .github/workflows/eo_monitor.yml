@@ -33,6 +33,7 @@ jobs:
         run: python check_whitehouse_eo.py
 
       - name: Commit updated state
+        if: always()   # save progress even if the monitor step failed partway
         run: |
           git config --global user.name "eo-monitor-bot"
           git config --global user.email "actions@github.com"
