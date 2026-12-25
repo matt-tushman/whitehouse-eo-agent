@@ -230,7 +230,7 @@ from openai import OpenAI
 # =========================
 
 AGENT_NAME = "whitehouse_executive_order_monitor"
-MODEL = "gpt-4.1-mini"
+MODEL = "gpt-6.2-sol"
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 PROTON_SMTP_USERNAME = os.getenv("PROTON_SMTP_USERNAME")  # e.g. you@example.com
@@ -248,6 +248,23 @@ USER_AGENT = "EO-Monitor/1.0 (+personal project monitor)"
 TIMEOUT = 30
 
 client = OpenAI(api_key=OPENAI_API_KEY) if OPENAI_API_KEY else None
+
+
+def json_format(*fields: str) -> Dict:
+    """Require the model to reply with JSON containing exactly these text fields."""
+    return {
+        "format": {
+            "type": "json_schema",
+            "name": "agent_reply",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": {field: {"type": "string"} for field in fields},
+                "required": list(fields),
+                "additionalProperties": False,
+            },
+        }
+    }
 
 
 def fetch_html(url: str) -> str:
@@ -425,7 +442,7 @@ Output format:
     response = client.responses.create(
         model=MODEL,
         input=prompt,
-        text={"format": {"type": "json_object"}},
+        text=json_format("first_paragraph"),
     )
 
     text_out = response.output_text.strip()
@@ -498,8 +515,8 @@ Output format:
     response = client.responses.create(
         model=MODEL,
         input=prompt,
-        max_output_tokens=600,
-        text={"format": {"type": "json_object"}},
+        max_output_tokens=25000,  # includes the model's hidden reasoning tokens
+        text=json_format("policy", "first_paragraph"),
     )
 
     text_out = response.output_text.strip()
