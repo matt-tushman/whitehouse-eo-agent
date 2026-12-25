@@ -231,6 +231,7 @@ from openai import OpenAI
 
 AGENT_NAME = "whitehouse_executive_order_monitor"
 MODEL = "gpt-6.2-sol"
+REASONING_EFFORT = "medium"  # low, medium, high, xhigh or max
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 PROTON_SMTP_USERNAME = os.getenv("PROTON_SMTP_USERNAME")  # e.g. you@example.com
@@ -441,6 +442,7 @@ Output format:
 
     response = client.responses.create(
         model=MODEL,
+        reasoning={"effort": REASONING_EFFORT},
         input=prompt,
         text=json_format("first_paragraph"),
     )
@@ -514,6 +516,7 @@ Output format:
 
     response = client.responses.create(
         model=MODEL,
+        reasoning={"effort": REASONING_EFFORT},
         input=prompt,
         max_output_tokens=25000,  # includes the model's hidden reasoning tokens
         text=json_format("policy", "first_paragraph"),
